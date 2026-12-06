@@ -1,0 +1,43 @@
+---
+import '../styles/global.css';
+const { title = 'ew — Editorial for Everyone', description = '読みたいに、すぐ出会える。読む・聴く・見るをひとつにしたデジタルエディトリアル。' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f5f1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="manifest" href={`${base}manifest.webmanifest`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <title>{title}</title>
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="topbar"><div class="wrap nav">
+      <a class="brand" href={base}><span class="brand-mark">e</span><span>ew<span style="color:var(--accent)">.</span></span></a>
+      <nav class="navlinks" aria-label="メインナビゲーション"><a href={`${base}#articles`}>Explore</a><a href={`${base}#about`}>About</a><a href={`${base}ppdac/`}>PPDAC Lab</a></nav>
+      <div class="navactions"><button class="icon-btn" type="button" data-search aria-label="検索">⌕ <span class="small-label">⌘K</span></button></div>
+    </div></header>
+    <main><slot /></main>
+    <footer class="footer"><div class="wrap footer-inner"><a class="brand" href={base}><span class="brand-mark">e</span><span>ew<span style="color:var(--accent)">.</span></span></a><div>EDITORIAL FOR EVERYONE · 2026</div><div class="footer-links"><a href={`${base}ppdac/`}>PPDAC LAB</a><a href={`${base}#articles`}>ARTICLES</a><a href="https://github.com/Capabilitist/ew">GITHUB ↗</a></div></div></footer>
+    <nav class="mobile-nav" aria-label="モバイルナビゲーション"><a href={base}><span>⌂</span>HOME</a><a href={`${base}#articles`}><span>▤</span>EXPLORE</a><button data-search type="button"><span>⌕</span>SEARCH</button><a href={`${base}ppdac/`}><span>◷</span>LAB</a></nav>
+    <div class="modal-backdrop" id="search-modal" role="dialog" aria-modal="true" aria-label="記事を検索"><div class="search-modal"><div class="search-input-wrap"><span>⌕</span><input id="search-input" type="search" placeholder="記事やキーワードを検索…" autocomplete="off" /><button class="icon-btn" id="close-search" aria-label="閉じる">Esc</button></div><div class="search-results" id="search-results"></div><div class="modal-hint">↑ ↓ 移動　↵ 開く　ESC 閉じる</div></div></div>
+    <div class="notice" id="notice" role="status" aria-live="polite"></div>
+    <script define:vars={{ base }}>
+      const modal=document.querySelector('#search-modal'),input=document.querySelector('#search-input'),results=document.querySelector('#search-results');
+      const openSearch=()=>{modal.classList.add('open');input.focus();renderSearch('')},closeSearch=()=>modal.classList.remove('open');
+      document.querySelectorAll('[data-search]').forEach(b=>b.addEventListener('click',openSearch));document.querySelector('#close-search').addEventListener('click',closeSearch);modal.addEventListener('click',e=>{if(e.target===modal)closeSearch()});
+      const indexUrl=base+'search-index.json';let index=[];fetch(indexUrl).then(r=>r.json()).then(x=>index=x).catch(()=>{});
+      function renderSearch(q){const words=q.trim().toLowerCase();const found=index.filter(a=>!words||(a.title+' '+a.subtitle+' '+a.tags.join(' ')).toLowerCase().includes(words)).slice(0,7);results.replaceChildren(...found.map(a=>{const link=document.createElement('a');link.className='result';link.href=base+'articles/'+a.slug+'/';const label=document.createElement('small');label.textContent=a.category+' · '+a.minutes+' MIN';const title=document.createElement('strong');title.textContent=a.title;link.append(label,title);return link}));if(!found.length){const p=document.createElement('p');p.className='result';p.textContent='記事が見つかりません。別のキーワードを試してください。';results.append(p)}}
+      input.addEventListener('input',()=>renderSearch(input.value));document.addEventListener('keydown',e=>{if((e.key==='k'&&(e.metaKey||e.ctrlKey))||e.key==='/'){if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;e.preventDefault();openSearch()}if(e.key==='Escape')closeSearch()});
+      const notice=document.querySelector('#notice');let noticeTimer;window.ewNotice=text=>{notice.textContent=text;notice.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>notice.classList.remove('show'),2100)};
+      if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register(base+'sw.js',{scope:base}).catch(()=>{}));
+    </script>
+    <slot name="scripts" />
+  </body>
+</html>

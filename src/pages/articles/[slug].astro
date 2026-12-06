@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { articles } from '../../content/articles';
+export function getStaticPaths(){return articles.map(article=>({params:{slug:article.slug},props:{article}}))}
+const {article}=Astro.props;const base=import.meta.env.BASE_URL;
+---
+<BaseLayout title={`${article.title} — ew`} description={article.excerpt}>
+  <article class="wrap article-view"><a class="back-link" href={`${base}#articles`}>← ALL STORIES</a><div class="eyebrow" style="margin-top:36px">{article.category}　/　{article.tags.join(' · ')}</div><h1>{article.title}</h1><p class="article-subtitle">{article.subtitle}</p><div class="article-meta"><span>{article.date}</span><span>{article.minutes} MIN READ</span><span>EW EDITORIAL</span></div><div class={`article-cover card-art ${article.color}`}><span class="card-symbol">{article.icon}</span></div><div class="article-body">{article.body.map((p,i)=><><p>{p}</p>{i===0&&<blockquote>「いい体験」は、読み始める前からはじまっている。</blockquote>}</>)}</div><div class="article-actions"><button class="outline-btn" id="save-story">♡　あとで読む</button><a class="outline-btn" href={`${base}#articles`}>ほかの記事を見る →</a></div></article>
+  <script define:vars={{ slug:article.slug }}>
+    try{const h=JSON.parse(localStorage.getItem('ew-read')||'[]');if(!h.includes(slug))localStorage.setItem('ew-read',JSON.stringify([...h,slug].slice(-30)))}catch{}
+    const save=document.querySelector('#save-story');let list=[];try{list=JSON.parse(localStorage.getItem('ew-bookmarks')||'[]')}catch{};function sync(){const yes=list.includes(slug);save.textContent=yes?'♥　保存済み':'♡　あとで読む';save.setAttribute('aria-pressed',String(yes))}sync();save.addEventListener('click',()=>{list=list.includes(slug)?list.filter(x=>x!==slug):[...list,slug];localStorage.setItem('ew-bookmarks',JSON.stringify(list));sync();window.ewNotice(list.includes(slug)?'ブックマークに保存しました':'保存を解除しました')});
+  </script>
+</BaseLayout>

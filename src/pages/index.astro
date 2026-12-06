@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { articles } from '../content/articles';
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout>
+  <section class="wrap hero">
+    <div><div class="hero-kicker"><span class="live-dot"></span><span class="eyebrow">A NEW KIND OF READING</span></div>
+      <h1>Curiosity,<br />in every <em>form.</em></h1>
+      <p class="hero-copy">読む。聴く。見つける。<br />好奇心のための、小さなエディトリアルメディア。</p>
+      <div class="hero-bottom"><a class="primary-btn" href="#articles">記事を読む <span>↗</span></a><a class="text-btn" href="#about">ewについて ↓</a></div>
+    </div>
+    <div class="hero-art" aria-label="好奇心をつなぐ4つのメディアを表現した図"><span class="art-index">FIG. 01 — READING IN MOTION</span><div class="art-orbit"></div><div class="art-core">e</div><div class="art-node node-a">▤</div><div class="art-node node-b">◉</div><div class="art-node node-c">⌁</div><div class="art-node node-d">↗</div><span class="art-caption">ONE IDEA, MANY WAYS IN.</span></div>
+  </section>
+  <div class="ticker"><div class="wrap ticker-inner"><span><b>●</b> READING, REIMAGINED</span><span>FOUR STORIES · ONE CURIOSITY</span><span>DESIGNED TO FEEL LIGHT</span><span>MADE FOR YOUR PACE ↗</span></div></div>
+  <section class="section wrap" id="articles"><div class="section-head"><div><div class="eyebrow">THE JOURNAL — 001 / 004</div><h2 class="section-title">今、読みたいもの。<span>Curated for curious minds</span></h2></div><button class="outline-btn" data-search>⌕　記事を検索</button></div>
+    <div class="filter-row" aria-label="記事のカテゴリー"><button class="filter active" data-filter="ALL">ALL STORIES</button><button class="filter" data-filter="DESIGN">DESIGN</button><button class="filter" data-filter="PRACTICE">PRACTICE</button><button class="filter" data-filter="STUDIO">STUDIO</button><button class="filter" data-filter="PERSPECTIVE">PERSPECTIVE</button></div>
+    <div class="article-grid" id="article-grid">{articles.map((a,i)=><article class="article-card" data-category={a.category} data-tags={a.tags.join(' ')}><a class={`card-art ${a.color}`} href={`${base}articles/${a.slug}/`} aria-label={a.title}><span class="card-num">0{i+1}</span><span class="card-symbol">{a.icon}</span></a><div class="card-content"><div class="card-top"><span class="category">{a.category}</span><button class="bookmark" data-bookmark={a.slug} aria-label="ブックマーク">♡</button></div><a href={`${base}articles/${a.slug}/`}><h3>{a.title}</h3></a><p>{a.excerpt}</p><div class="card-foot"><span>{a.date}</span><span>{a.minutes} MIN READ</span></div></div></article>)}</div>
+  </section>
+  <section class="split-feature" id="about"><div class="wrap feature-inner"><div class="feature"><div class="eyebrow">A BETTER WAY TO READ</div><div class="feature-number">01—05</div><h2>問いからはじめて、<br />体験を育てる。</h2><p>読者の小さな行動を手がかりに、記事を少しずつよくする。ewは、プライバシーを大切にしながら学び続けるメディアです。</p><div class="steps"><div class="step active">01 · PROBLEM</div><div class="step">02 · PLAN</div><div class="step">03 · DATA</div><div class="step">04 · ANALYSIS</div><div class="step">05 · LEARN</div></div></div>
+    <div class="metric-card"><div class="metric-top"><span class="eyebrow">READING EXPERIENCE / THIS WEEK</span><span class="metric-dot"></span></div><div class="chart" aria-label="今週の読了率の推移を表すグラフ">{[30,43,39,57,50,67,59,77,65,84,75,92].map(h=><span class="bar" style={`height:${h}%`}></span>)}</div><div class="chart-labels"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div><div class="metric-values"><div><strong>+12.4%</strong><small>READ-THROUGH</small></div><div><strong>1.2s</strong><small>LOAD TIME</small></div><div><strong>0.00</strong><small>LAYOUT SHIFT</small></div></div><div class="metric-bottom"><span>LOCAL INSIGHTS · YOUR BROWSER</span><span>PPDAC ↗</span></div></div>
+  </div></section>
+  <section class="recommend"><div class="wrap"><div class="recommend-box"><div><div class="eyebrow">A LITTLE MORE TO EXPLORE</div><h3>次の「気になる」に、出会う。</h3><p>あなたの読書のペースに合わせて、おすすめを見つけます。</p></div><button class="primary-btn" id="recommend-btn">おすすめを見る <span>↗</span></button></div></div></section>
+  <script define:vars={{ articles }}>
+    const cards=[...document.querySelectorAll('.article-card')];document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{document.querySelector('.filter.active')?.classList.remove('active');button.classList.add('active');cards.forEach(card=>card.hidden=button.dataset.filter!=='ALL'&&card.dataset.category!==button.dataset.filter)}));
+    let saved=[];try{saved=JSON.parse(localStorage.getItem('ew-bookmarks')||'[]')}catch{};function syncBookmarks(){document.querySelectorAll('[data-bookmark]').forEach(button=>{const on=saved.includes(button.dataset.bookmark);button.classList.toggle('saved',on);button.textContent=on?'♥':'♡';button.setAttribute('aria-pressed',String(on))})}syncBookmarks();document.querySelectorAll('[data-bookmark]').forEach(button=>button.addEventListener('click',()=>{const slug=button.dataset.bookmark;saved=saved.includes(slug)?saved.filter(x=>x!==slug):[...saved,slug];localStorage.setItem('ew-bookmarks',JSON.stringify(saved));syncBookmarks();window.ewNotice(saved.includes(slug)?'ブックマークに保存しました':'保存を解除しました')}));
+    document.querySelector('#recommend-btn').addEventListener('click',()=>{const history=JSON.parse(localStorage.getItem('ew-read')||'[]');const next=articles.find(a=>!history.includes(a.slug)&&!saved.includes(a.slug))||articles[0];location.href=import.meta.env.BASE_URL+'articles/'+next.slug+'/' });
+  </script>
+</BaseLayout>
